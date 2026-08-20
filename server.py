@@ -1,3 +1,4 @@
+import os
 from flask import Flask, render_template
 from flask_socketio import SocketIO, emit
 from datetime import datetime
@@ -10,12 +11,12 @@ message_history = []
 
 @app.route('/')
 def index():
-    return render_template('index.html')  # Tu página web
+    return render_template('index.html')
 
 @socketio.on('connect')
 def handle_connect():
     print("[VAULT-NET] Cliente conectado")
-    # Al conectarse (web o terminal), le enviamos todo el historial guardado
+    # Al conectarse, enviamos todo el historial guardado
     emit('load_history', message_history)
 
 @socketio.on('send_message')
@@ -32,7 +33,7 @@ def handle_send_message(data):
         'time': now_time
     }
 
-    # Guardar en la lista del servidor (mantenemos los últimos 50)
+    # Guardar en la lista del servidor (últimos 50 mensajes)
     message_history.append(payload)
     if len(message_history) > 50:
         message_history.pop(0)
@@ -41,4 +42,8 @@ def handle_send_message(data):
     emit('receive_message', payload, broadcast=True)
 
 if __name__ == '__main__':
-    socketio.run(app, host='0.0.0.0', port=5000)
+    # Render asigna automáticamente el puerto mediante la variable PORT
+    port = int(os.environ.get('PORT', 5000))
+    
+    # Se agrega allow_unsafe_werkzeug=True para permitir el arranque en Render
+    socketio.run(app, host='0.0.0.0', port=port, allow_unsafe_werkzeug=True)
