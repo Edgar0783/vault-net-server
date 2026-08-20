@@ -13,10 +13,10 @@ def index():
 
 @socketio.on('send_message')
 def handle_message(data):
-    # Retransmite el mensaje a la terminal RobCo y a todos los usuarios conectados
     print(f"[VAULT-NET]: Mensaje recibido de {data.get('sender')}: {data.get('text')}")
     emit('receive_message', data, broadcast=True)
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5000))
-    socketio.run(app, host='0.0.0.0', port=port)
+    # Se añade allow_unsafe_werkzeug=True para evitar el bloqueo en Render
+    socketio.run(app, host='0.0.0.0', port=port, allow_unsafe_werkzeug=True)
